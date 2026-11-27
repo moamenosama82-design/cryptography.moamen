@@ -1,8 +1,8 @@
-# DES (Data Encryption Standard) Implementation
+# DES (Data Encryption Standard) Implementation in Python
 
-A clean and educational implementation of the **Data Encryption Standard (DES)** symmetric-key block cipher algorithm.
+A clean and educational **Python** implementation of the **Data Encryption Standard (DES)** symmetric-key block cipher algorithm.
 
-## Overview
+##  Overview
 This project demonstrates how the DES algorithm encrypts and decrypts 64-bit blocks of data using a 56-bit effective key (64-bit input key with 8 parity bits) across 16 Feistel rounds.
 
 ##  Key Features
@@ -12,10 +12,11 @@ This project demonstrates how the DES algorithm encrypts and decrypts 64-bit blo
 - **Encryption & Decryption:** Full bidirectional support using reversed subkeys for decryption.
 
 ##  Technologies Used
-- **Language:** Python / C++ / Java *(اختر اللغة التي كتبت بها الكود واحذف الباقي)*
-- **Concepts:** Symmetric Cryptography, Feistel Network, Bitwise Operations.
+- **Language:** Python 3.x
+- **Concepts:** Symmetric Cryptography, Feistel Network, Bitwise & Permutation Operations
 
 ##  How to Run
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/moamenosama82-design/SDES.git](https://github.com/moamenosama82-design/SDES.git)
+```bash
+git clone [https://github.com/moamenosama82-design/SDES.git](https://github.com/moamenosama82-design/SDES.git)
+cd SDES
+python main.py
