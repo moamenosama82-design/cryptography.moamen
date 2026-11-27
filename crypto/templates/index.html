@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Easy DES Encryptor</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 20px; background-color: #0056b3; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #004494; }
+        .error { color: red; font-weight: bold; margin-top: 15px; }
+        .result-box { margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <h2>Secure Message Encryptor</h2>
+    <p>Use this tool to secretly lock (encrypt) or unlock (decrypt) your messages.</p>
+
+    <div class="form-group">
+        <label for="action">What do you want to do?</label>
+        <select id="action">
+            <option value="encrypt">Lock a message (Encrypt)</option>
+            <option value="decrypt">Unlock a message (Decrypt)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="key">Secret Password (Key):</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="key" placeholder="Enter your secret password...">
+            <button type="button" onclick="generateRandomKey()" style="background-color: #28a745;">Generate Key</button>
+            <button type="button" onclick="downloadKey()" style="background-color: #17a2b8;">Save as .txt</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="message">Message:</label>
+        <textarea id="message" rows="4" placeholder="Type the message here..."></textarea>
+    </div>
+
+    <button onclick="processDes()">Submit</button>
+
+    <div id="error-msg" class="error"></div>
+    <div id="result-container" class="result-box" style="display:none;">
+        <label>Result:</label>
+        <p id="result-text" style="word-wrap: break-word;"></p>
+    </div>
+
+    <script>
+        /**
+         * Asynchronously sends the form data to the Flask backend,
+         * waits for the Python script to run DES, and displays the result.
+         */
+        async function processDes() {
+            // Grab values from the DOM
+            const action = document.getElementById('action').value;
+            const key = document.getElementById('key').value;
+            const message = document.getElementById('message').value;
+            const errorDiv = document.getElementById('error-msg');
+            const resultContainer = document.getElementById('result-container');
+            const resultText = document.getElementById('result-text');
+
+            // Reset UI states before processing
+            errorDiv.innerText = '';
+            resultContainer.style.display = 'none';
+
+            try {
+                // Perform a POST request to the local Flask server
+                const response = await fetch('/api/des/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action, key, message })
+                });
+
+                // Parse the JSON response
+                const data = await response.json();
+
+                // Handle server errors vs success
+                if (!response.ok) {
+                    errorDiv.innerText = data.error || 'An unexpected error occurred.';
+                } else {
+                    resultText.innerText = data.result;
+                    resultContainer.style.display = 'block';
+                }
+            } catch (err) {
+                errorDiv.innerText = 'Could not connect to the server. Ensure app.py is running.';
+            }
+        }
+
+        /**
+         * Generates a secure, random 8-character (64-bit) key 
+         * and populates the key input field.
+         */
+        function generateRandomKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            let newKey = '';
+            for (let i = 0; i < 8; i++) {
+                newKey += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('key').value = newKey;
+        }
+
+        /**
+         * Creates a downloadable text file containing the current key.
+         * This fulfills the requirement to let users save their keys locally.
+         */
+        function downloadKey() {
+            const keyText = document.getElementById('key').value;
+            if (!keyText) {
+                alert("Please enter or generate a key first!");
+                return;
+            }
+            // Create a Blob object representing the text data
+            const blob = new Blob(["DES Key: " + keyText], { type: 'text/plain' });
+            
+            // Create a temporary link element to trigger the browser's download prompt
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'my_des_key.txt';
+            link.click();
+        }
+    </script>
+</body>
+</html>
